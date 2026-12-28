@@ -1,4 +1,5 @@
 import Express from "express";
+import authRoutes from "./api/auth.routes.js";
 
 const app = Express();
 
@@ -10,10 +11,23 @@ app.get( "/api/health", (req, res) => {
 
 });
 
+app.use( "/api/auth", authRoutes );
+
 // Geen enkele route hierboven paste: 404
 app.use( (req, res) => {
 
     res.status( 404 ).json({ error: "Route niet gevonden" });
+
+});
+
+// Alle fouten komen hier terecht
+app.use( (error, req, res, next) => {
+
+    const status = error.status ?? 500;
+
+    if( status === 500 ) console.error( error );
+
+    res.status( status ).json({ error: status === 500 ? "Interne serverfout" : error.message });
 
 });
 
