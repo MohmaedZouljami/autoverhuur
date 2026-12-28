@@ -1,6 +1,7 @@
 import { UniqueConstraintError } from "sequelize";
 import Car from "../data/car.model.js";
 import HttpError from "../utilities/http-error.js";
+import { publish } from "../utilities/event-bus.js";
 
 // Stript onnodige data en maakt van de prijs een getal
 function toPublicCar( car ){
@@ -12,6 +13,13 @@ function toPublicCar( car ){
         licensePlate: car.licensePlate,
         pricePerDay: Number( car.pricePerDay )
     };
+
+}
+
+// Een probleem met Redis mag de aanvraag zelf niet doen mislukken
+function sendEvent( topic, payload ){
+
+    publish( topic, payload ).catch( error => console.error( "Event versturen mislukt:", error.message ) );
 
 }
 
@@ -51,8 +59,11 @@ export async function getCar( id ){
 export async function createCar( data ){
 
     const car = await Car.create( data ).catch( handleDuplicate );
+    const publicCar = toPublicCar( car );
 
-    return toPublicCar( car );
+    sendEvent( "car.created", publicCar );
+
+    return publicCar;
 
 }
 
@@ -62,7 +73,11 @@ export async function updateCar( id, data ){
 
     await car.update( data ).catch( handleDuplicate );
 
-    return toPublicCar( car );
+    const publicCar = toPublicCar( car );
+
+    sendEvent( "car.updated", publicCar );
+
+    return publicCar;
 
 }
 
@@ -71,5 +86,7 @@ export async function deleteCar( id ){
     const car = await findCar( id );
 
     await car.destroy();
+
+    sendEvent( "car.deleted", { id: car.id });
 
 }

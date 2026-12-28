@@ -7,6 +7,8 @@ const sequelize = new Sequelize({
     database: "autoverhuur_contracts",
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
+    // Veilig zolang de database op dezelfde computer draait
+    dialectOptions: { allowPublicKeyRetrieval: true },
     logging: false
 });
 
