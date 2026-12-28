@@ -10,6 +10,8 @@
   ],
   "scripts": {
     "run": "docker compose up -d --wait && npm run migrate && npm run seed && concurrently -n api,cars,contracts -c blue,green,magenta \"npm run api\" \"npm run cars\" \"npm run contracts\"",
+    "test": "docker compose up -d --wait && npm run migrate && npm run test:only",
+    "test:only": "node --env-file=.env --test \"*/tests/*.test.js\"",
     "api": "node --env-file=.env --watch api-server/src/server.js",
     "cars": "node --env-file=.env --watch car-service/src/server.js",
     "contracts": "node --env-file=.env --watch contract-service/src/server.js",
