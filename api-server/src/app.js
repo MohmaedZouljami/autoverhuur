@@ -3,6 +3,7 @@ import authRoutes from "./api/auth.routes.js";
 import carsProxy from "./api/cars.proxy.js";
 import { generalLimiter } from "./api/rate-limit.middleware.js";
 import reservationRoutes from "./api/reservation.routes.js";
+import statsRoutes from "./api/stats.routes.js";
 
 const app = Express();
 
@@ -21,6 +22,7 @@ app.get( "/api/health", (req, res) => {
 
 app.use( "/api/auth", authRoutes );
 app.use( "/api/reservations", reservationRoutes );
+app.use( "/api/stats", statsRoutes );
 
 // Geen enkele route hierboven paste: 404
 app.use( (req, res) => {
