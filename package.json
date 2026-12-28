@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "workspaces": ["api-server", "car-service"],
+  "workspaces": ["api-server", "car-service", "contract-service"],
   "scripts": {
     "api": "node --env-file=.env --watch api-server/src/server.js",
     "cars": "node --env-file=.env --watch car-service/src/server.js",
-    "migrate": "node --env-file=.env api-server/src/data/migrate.js && node --env-file=.env car-service/src/data/migrate.js"
+    "contracts": "node --env-file=.env --watch contract-service/src/server.js",
+    "migrate": "node --env-file=.env api-server/src/data/migrate.js && node --env-file=.env car-service/src/data/migrate.js && node --env-file=.env contract-service/src/data/migrate.js"
   }
 }
