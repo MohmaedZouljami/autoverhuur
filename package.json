@@ -16,7 +16,7 @@
     "cars": "node --env-file=.env --watch car-service/src/server.js",
     "contracts": "node --env-file=.env --watch contract-service/src/server.js",
     "migrate": "node --env-file=.env api-server/src/data/migrate.js && node --env-file=.env car-service/src/data/migrate.js && node --env-file=.env contract-service/src/data/migrate.js",
-    "seed": "node --env-file=.env api-server/src/data/seed.js"
+    "seed": "node --env-file=.env api-server/src/data/seed.js && node --env-file=.env car-service/src/data/seed.js"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
