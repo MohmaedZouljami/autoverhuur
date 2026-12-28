@@ -7,4 +7,10 @@ await sequelize.authenticate();
 console.log( "Autoservice verbonden met de database" );
 
 // Enkel bereikbaar vanaf deze computer: bezoekers gaan via de gateway
-app.listen( PORT, "127.0.0.1", () => console.log( `Autoservice draait op http://localhost:${PORT}` ) );
+app.listen( PORT, "127.0.0.1", error => {
+
+    if( error ) throw error;
+
+    console.log( `Autoservice draait op http://localhost:${PORT}` );
+
+});

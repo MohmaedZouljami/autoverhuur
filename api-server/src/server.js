@@ -8,7 +8,14 @@ const PORT = 3000;
 await sequelize.authenticate();
 console.log( "Verbonden met de database" );
 
-app.listen( PORT, () => console.log( `API-server draait op http://localhost:${PORT}` ) );
+app.listen( PORT, error => {
+
+    // Bijvoorbeeld als de poort al bezet is
+    if( error ) throw error;
+
+    console.log( `API-server draait op http://localhost:${PORT}` );
+
+});
 
 // Luistert naar alle events van de contractservice en de autoservice
 await subscribe( [ "contract.*", "car.*" ], handleEvent );

@@ -6,4 +6,10 @@ const PORT = 3002;
 await sequelize.authenticate();
 console.log( "Contractservice verbonden met de database" );
 
-app.listen( PORT, () => console.log( `Contractservice draait op http://localhost:${PORT}` ) );
+app.listen( PORT, error => {
+
+    if( error ) throw error;
+
+    console.log( `Contractservice draait op http://localhost:${PORT}` );
+
+});
