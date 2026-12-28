@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Autoverhuur</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="main.js"></script>
+</head>
+<body>
+    <header>
+        <strong class="brand">Autoverhuur</strong>
+        <nav>
+            <button data-page="cars">Auto's</button>
+            <button data-page="reservations" data-role="user">Reservaties</button>
+            <button data-page="admin" data-role="admin">Beheer</button>
+            <button data-page="login" data-role="guest">Inloggen</button>
+            <button id="logout" data-role="user">Uitloggen</button>
+        </nav>
+    </header>
+
+    <p id="message" role="status" hidden></p>
+
+    <main>
+        <section id="cars">
+            <h1>Kies je auto</h1>
+            <form id="period" class="row">
+                <label>Van <input type="date" name="startDate" required></label>
+                <label>Tot en met <input type="date" name="endDate" required></label>
+            </form>
+            <div id="car-list" class="grid"></div>
+        </section>
+
+        <section id="reservations" hidden>
+            <h1>Reservaties</h1>
+            <div id="reservation-list"></div>
+        </section>
+
+        <section id="login" hidden>
+            <div class="columns">
+                <form id="login-form" class="panel">
+                    <h2>Inloggen</h2>
+                    <label>E-mailadres <input type="email" name="email" autocomplete="username" required></label>
+                    <label>Wachtwoord <input type="password" name="password" autocomplete="current-password" required></label>
+                    <button class="primary">Inloggen</button>
+                </form>
+                <form id="register-form" class="panel">
+                    <h2>Nieuw account</h2>
+                    <label>Naam <input name="name" autocomplete="name" minlength="2" required></label>
+                    <label>E-mailadres <input type="email" name="email" autocomplete="username" required></label>
+                    <label>Wachtwoord (min. 8 tekens) <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+                    <button class="primary">Account maken</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="admin" hidden>
+            <h1>Beheer</h1>
+            <div id="stats" class="stats"></div>
+            <div class="columns">
+                <form id="car-form" class="panel">
+                    <h2>Auto toevoegen</h2>
+                    <input type="hidden" name="id">
+                    <label>Merk <input name="brand" maxlength="50" required></label>
+                    <label>Model <input name="model" maxlength="50" required></label>
+                    <label>Nummerplaat <input name="licensePlate" maxlength="15" required></label>
+                    <label>Prijs per dag (euro) <input type="number" name="pricePerDay" min="0.01" max="10000" step="0.01" required></label>
+                    <div class="row">
+                        <button class="primary">Opslaan</button>
+                        <button type="reset">Leegmaken</button>
+                    </div>
+                </form>
+                <div id="admin-cars"></div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
