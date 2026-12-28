@@ -2,8 +2,8 @@
 
 Een webapplicatie om auto's te huren. Klanten reserveren een auto en vragen een huurcontract als PDF aan. Een beheerder beheert de auto's en ziet statistieken.
 
-Project voor Advanced Web Technologies.
-
+ Project voor Advanced Web Technologies, gemaakt door Mohamed Zouljami.
+ 
 ## Starten
 
 Nodig: [Node.js](https://nodejs.org) 22 of hoger en [Docker Desktop](https://www.docker.com/products/docker-desktop/), dat moet draaien.
