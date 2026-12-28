@@ -1,8 +1,10 @@
 import Express from "express";
 import authRoutes from "./api/auth.routes.js";
+import { generalLimiter } from "./api/rate-limit.middleware.js";
 
 const app = Express();
 
+app.use( generalLimiter );
 app.use( Express.json() );
 
 app.get( "/api/health", (req, res) => {

@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import JSONWebToken from "jsonwebtoken";
 import { UniqueConstraintError } from "sequelize";
 import User from "../data/user.model.js";
 import HttpError from "../utilities/http-error.js";
@@ -27,5 +28,29 @@ export async function register({ name, email, password }){
         throw error;
 
     }
+
+}
+
+export async function login({ email, password }){
+
+    const user = await User.findOne({ where: { email } });
+    const valid = user && await bcrypt.compare( password, user.passwordHash );
+
+    // Bewust dezelfde fout voor beide gevallen
+    if( !valid ) throw new HttpError( 401, "E-mailadres of wachtwoord is fout" );
+
+    const token = JSONWebToken.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
+    return { token, user: toPublicUser( user ) };
+
+}
+
+export async function getUser( id ){
+
+    const user = await User.findByPk( id );
+
+    if( !user ) throw new HttpError( 404, "Gebruiker niet gevonden" );
+
+    return toPublicUser( user );
 
 }
