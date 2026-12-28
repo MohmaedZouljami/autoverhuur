@@ -3,7 +3,7 @@
 Een webapplicatie om auto's te huren. Klanten reserveren een auto en vragen een huurcontract als PDF aan. Een beheerder beheert de auto's en ziet statistieken.
 
  Project voor Advanced Web Technologies, gemaakt door Mohamed Zouljami.
- 
+
 ## Starten
 
 Nodig: [Node.js](https://nodejs.org) 22 of hoger en [Docker Desktop](https://www.docker.com/products/docker-desktop/), dat moet draaien.
@@ -24,6 +24,9 @@ Nodig: [Node.js](https://nodejs.org) 22 of hoger en [Docker Desktop](https://www
 
    ```
    npm run run
+| `npm run build` | Maakt een Docker image voor elk van de drie servers |
+|`npm run run:docker` | Start alles in Docker, na `npm run build` |
+|`npm run stop:docker` | Stopt alle containers |
    ```
 
 Dit start MySQL en Redis in Docker, maakt de tabellen aan, voegt testgegevens toe en start de drie servers. De eerste keer duurt het langer, omdat Docker de images downloadt.

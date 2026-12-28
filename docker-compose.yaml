@@ -22,5 +22,51 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
 
+  # De servers hieronder starten enkel met het profiel "app"
+  api:
+    image: autoverhuur-api
+    profiles: [app]
+    build:
+      context: .
+      args: { SERVICE: api-server }
+    env_file: .env
+    environment: &container-env
+      DB_HOST: db
+      DB_PORT: 3306
+      REDIS_URL: redis://redis:6379
+      CAR_SERVICE_URL: http://cars:3001
+      CONTRACT_SERVICE_URL: http://contracts:3002
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on: &needs-db
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  # Geen poort naar buiten: enkel de API-server kan aan de autoservice
+  cars:
+    image: autoverhuur-cars
+    profiles: [app]
+    build:
+      context: .
+      args: { SERVICE: car-service }
+    env_file: .env
+    environment: *container-env
+    depends_on: *needs-db
+
+  contracts:
+    image: autoverhuur-contracts
+    profiles: [app]
+    build:
+      context: .
+      args: { SERVICE: contract-service }
+    env_file: .env
+    environment: *container-env
+    ports:
+      - "127.0.0.1:3002:3002"
+    volumes:
+      - ./contract-service/storage:/app/contract-service/storage
+    depends_on: *needs-db
+
 volumes:
   db-data:

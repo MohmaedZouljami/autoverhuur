@@ -3,11 +3,14 @@ import sequelize from "./data/database.js";
 
 const PORT = 3001;
 
+// Enkel bereikbaar vanaf deze computer: bezoekers gaan via de gateway.
+// In Docker is dat 0.0.0.0, daar schermt het netwerk van Docker de service af
+const HOST = process.env.HOST ?? "127.0.0.1";
+
 await sequelize.authenticate();
 console.log( "Autoservice verbonden met de database" );
 
-// Enkel bereikbaar vanaf deze computer: bezoekers gaan via de gateway
-app.listen( PORT, "127.0.0.1", error => {
+app.listen( PORT, HOST, error => {
 
     if( error ) throw error;
 
