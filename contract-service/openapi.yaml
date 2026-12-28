@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info:
+  title: Contractservice (extern)
+  version: 1.0.0
+  description: >
+    Maakt huurcontracten als PDF. Alle routes hebben een X-API-Key nodig.
+    Is een contract verwerkt, dan stuurt de service een event contract.ready
+    of contract.failed via Redis.
+servers:
+  - url: http://localhost:3002
+security:
+  - apiKey: []
+components:
+  securitySchemes:
+    apiKey: { type: apiKey, in: header, name: X-API-Key }
+  schemas:
+    ContractInput:
+      type: object
+      required: [reference, customerName, carName, startDate, endDate, totalPrice]
+      properties:
+        reference: { type: string, example: "1" }
+        customerName: { type: string, example: Alice }
+        carName: { type: string, example: Volkswagen Golf }
+        startDate: { type: string, format: date, example: "2027-03-01" }
+        endDate: { type: string, format: date, example: "2027-03-03" }
+        totalPrice: { type: number, example: 149.97 }
+    Contract:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, example: "1" }
+        status: { type: string, enum: [pending, ready, failed] }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Contract:
+      description: Het contract
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Contract" }
+paths:
+  /contracts:
+    post:
+      summary: Contract laten maken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContractInput" }
+      responses:
+        "202": { $ref: "#/components/responses/Contract" }
+        "400": { description: Ongeldige gegevens }
+        "401": { description: Ongeldige of ontbrekende API-key }
+  /contracts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    get:
+      summary: Status van een contract opvragen
+      responses:
+        "200": { $ref: "#/components/responses/Contract" }
+        "400": { description: Ongeldig id }
+        "401": { description: Ongeldige of ontbrekende API-key }
+        "404": { description: Contract niet gevonden }
+  /contracts/{id}/pdf:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    get:
+      summary: PDF downloaden
+      responses:
+        "200":
+          description: De PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "400": { description: Ongeldig id }
+        "401": { description: Ongeldige of ontbrekende API-key }
+        "404": { description: Contract niet gevonden }
+        "409": { description: Het contract is nog niet klaar }

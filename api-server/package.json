@@ -12,6 +12,7 @@
     "mysql2": "^3.27.0",
     "redis": "^6.4.0",
     "sequelize": "^6.37.8",
+    "swagger-ui-express": "^5.0.1",
     "umzug": "^3.8.3",
     "zod": "^4.6.7"
   }

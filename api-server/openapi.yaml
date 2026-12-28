@@ -1,0 +1,202 @@
+openapi: 3.0.3
+info:
+  title: API-server
+  version: 1.0.0
+  description: >
+    De gateway van de autoverhuur. Log in via /auth/login, kopieer het token
+    en plak het bij Authorize. Alle routes hebben een limiet van 100 aanvragen
+    per minuut. Bij login zijn 5 mislukte pogingen per 15 minuten toegestaan.
+    Te veel aanvragen geeft status 429.
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: Alice }
+        email: { type: string, example: alice@test.be }
+        role: { type: string, enum: [customer, admin] }
+    Reservation:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        carId: { type: integer, example: 1 }
+        carName: { type: string, example: Volkswagen Golf }
+        startDate: { type: string, format: date, example: "2027-03-01" }
+        endDate: { type: string, format: date, example: "2027-03-03" }
+        totalPrice: { type: number, example: 149.97 }
+        contractStatus: { type: string, enum: [none, pending, ready, failed] }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  responses:
+    User:
+      description: De gebruiker
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/User" }
+    Reservation:
+      description: De reservatie
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Reservation" }
+paths:
+  /health:
+    get:
+      tags: [Algemeen]
+      summary: Controleert of de server draait
+      responses:
+        "200": { description: De server draait }
+  /auth/register:
+    post:
+      tags: [Login]
+      summary: Account maken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, minLength: 2, example: Bob }
+                email: { type: string, format: email, example: bob@test.be }
+                password: { type: string, minLength: 8, example: geheim123 }
+      responses:
+        "201": { $ref: "#/components/responses/User" }
+        "400": { description: Ongeldige gegevens }
+        "409": { description: E-mailadres is al in gebruik }
+  /auth/login:
+    post:
+      tags: [Login]
+      summary: Inloggen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: alice@test.be }
+                password: { type: string, example: geheim123 }
+      responses:
+        "200":
+          description: Token (1 uur geldig) en gebruiker
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  user: { $ref: "#/components/schemas/User" }
+        "400": { description: Ongeldige gegevens }
+        "401": { description: E-mailadres of wachtwoord is fout }
+        "429": { description: Te veel mislukte pogingen }
+  /auth/me:
+    get:
+      tags: [Login]
+      summary: De ingelogde gebruiker opvragen
+      security: [{ bearer: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/User" }
+        "401": { description: Niet ingelogd }
+  /reservations:
+    get:
+      tags: [Reservaties]
+      summary: Eigen reservaties opvragen (een beheerder ziet alles)
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Lijst met reservaties
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Reservation" } }
+        "401": { description: Niet ingelogd }
+    post:
+      tags: [Reservaties]
+      summary: Auto reserveren
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [carId, startDate, endDate]
+              properties:
+                carId: { type: integer, example: 1 }
+                startDate: { type: string, format: date, example: "2027-06-01" }
+                endDate: { type: string, format: date, example: "2027-06-03" }
+      responses:
+        "201": { $ref: "#/components/responses/Reservation" }
+        "400": { description: Ongeldige gegevens of datums }
+        "401": { description: Niet ingelogd }
+        "404": { description: Auto niet gevonden }
+        "409": { description: Auto is al gereserveerd in die periode }
+        "502": { description: Autoservice niet bereikbaar }
+  /reservations/{id}:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    delete:
+      tags: [Reservaties]
+      summary: Reservatie annuleren
+      security: [{ bearer: [] }]
+      responses:
+        "204": { description: Geannuleerd }
+        "401": { description: Niet ingelogd }
+        "403": { description: Niet jouw reservatie }
+        "404": { description: Reservatie niet gevonden }
+  /reservations/{id}/contract:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    post:
+      tags: [Contracten]
+      summary: Huurcontract aanvragen bij de contractservice
+      security: [{ bearer: [] }]
+      responses:
+        "202": { $ref: "#/components/responses/Reservation" }
+        "401": { description: Niet ingelogd }
+        "403": { description: Niet jouw reservatie }
+        "404": { description: Reservatie niet gevonden }
+        "409": { description: Contract is al aangevraagd }
+        "502": { description: Contractservice niet bereikbaar }
+    get:
+      tags: [Contracten]
+      summary: Huurcontract downloaden
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: De PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "401": { description: Niet ingelogd }
+        "403": { description: Niet jouw reservatie }
+        "404": { description: Geen reservatie of contract gevonden }
+        "409": { description: Contract is nog niet klaar }
+        "502": { description: Contractservice niet bereikbaar }
+  /stats:
+    get:
+      tags: [Beheer]
+      summary: Tellers op basis van de ontvangen events (beheerder)
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: De tellers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reservations: { type: integer }
+                  contractsReady: { type: integer }
+                  contractsFailed: { type: integer }
+                  carsCreated: { type: integer }
+                  carsUpdated: { type: integer }
+                  carsDeleted: { type: integer }
+        "401": { description: Niet ingelogd }
+        "403": { description: Geen beheerder }

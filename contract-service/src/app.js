@@ -1,9 +1,20 @@
+import path from "node:path";
+import cors from "cors";
 import Express from "express";
 import contractRoutes from "./api/contract.routes.js";
 
 const app = Express();
 
+// Laat de documentatiepagina van de API-server aanvragen doen vanuit de browser
+app.use( cors({ origin: "http://localhost:3000" }) );
+
 app.use( Express.json() );
+
+app.get( "/openapi.yaml", (req, res) => {
+
+    res.sendFile( path.join( import.meta.dirname, "../openapi.yaml" ) );
+
+});
 
 app.use( "/contracts", contractRoutes );
 

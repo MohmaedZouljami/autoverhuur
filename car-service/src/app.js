@@ -1,9 +1,16 @@
+import path from "node:path";
 import Express from "express";
 import carRoutes from "./api/car.routes.js";
 
 const app = Express();
 
 app.use( Express.json() );
+
+app.get( "/openapi.yaml", (req, res) => {
+
+    res.sendFile( path.join( import.meta.dirname, "../openapi.yaml" ) );
+
+});
 
 app.use( "/cars", carRoutes );
 

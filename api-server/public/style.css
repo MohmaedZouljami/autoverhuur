@@ -38,7 +38,9 @@ nav { display: flex; flex-wrap: wrap; gap: 4px; }
 
 nav button { border-color: transparent; background: none; color: white; }
 
-nav button:hover { background: #2c3a34; }
+nav a { padding: 9px 14px; border-radius: 6px; color: white; text-decoration: none; }
+
+nav button:hover, nav a:hover { background: #2c3a34; }
 
 nav button.active { background: white; color: var(--ink); }
 

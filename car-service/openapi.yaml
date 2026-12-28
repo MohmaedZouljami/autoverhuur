@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: Autoservice (intern)
+  version: 1.0.0
+  description: >
+    Beheert de auto's. Deze service is enkel bereikbaar via de API-server,
+    die /api/cars met een proxy doorstuurt naar /cars.
+servers:
+  - url: /api
+    description: Via de proxy van de API-server
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    CarInput:
+      type: object
+      required: [brand, model, licensePlate, pricePerDay]
+      properties:
+        brand: { type: string, example: Volkswagen }
+        model: { type: string, example: Golf }
+        licensePlate: { type: string, example: 1-ABC-123 }
+        pricePerDay: { type: number, example: 49.99 }
+    Car:
+      allOf:
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
+        - $ref: "#/components/schemas/CarInput"
+    Error:
+      type: object
+      properties:
+        error: { type: string, example: Auto niet gevonden }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  requestBodies:
+    Car:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CarInput" }
+  responses:
+    Car:
+      description: De auto
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Car" }
+    Error:
+      description: Er ging iets mis
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+paths:
+  /cars:
+    get:
+      summary: Alle auto's opvragen
+      responses:
+        "200":
+          description: Lijst met auto's
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Car" } }
+    post:
+      summary: Auto toevoegen (beheerder)
+      security: [{ bearer: [] }]
+      requestBody: { $ref: "#/components/requestBodies/Car" }
+      responses:
+        "201": { $ref: "#/components/responses/Car" }
+        "400": { description: Ongeldige gegevens }
+        "401": { description: Niet ingelogd }
+        "403": { description: Geen beheerder }
+        "409": { description: Nummerplaat bestaat al }
+  /cars/{id}:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    get:
+      summary: Eén auto opvragen
+      responses:
+        "200": { $ref: "#/components/responses/Car" }
+        "400": { description: Ongeldig id }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      summary: Auto aanpassen (beheerder)
+      security: [{ bearer: [] }]
+      requestBody: { $ref: "#/components/requestBodies/Car" }
+      responses:
+        "200": { $ref: "#/components/responses/Car" }
+        "400": { description: Ongeldige gegevens }
+        "401": { description: Niet ingelogd }
+        "403": { description: Geen beheerder }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: Nummerplaat bestaat al }
+    delete:
+      summary: Auto verwijderen (beheerder)
+      security: [{ bearer: [] }]
+      responses:
+        "204": { description: Verwijderd }
+        "401": { description: Niet ingelogd }
+        "403": { description: Geen beheerder }
+        "404": { $ref: "#/components/responses/Error" }

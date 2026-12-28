@@ -2,6 +2,7 @@ import path from "node:path";
 import Express from "express";
 import authRoutes from "./api/auth.routes.js";
 import carsProxy from "./api/cars.proxy.js";
+import docsRoutes from "./api/docs.routes.js";
 import { generalLimiter } from "./api/rate-limit.middleware.js";
 import reservationRoutes from "./api/reservation.routes.js";
 import statsRoutes from "./api/stats.routes.js";
@@ -10,6 +11,8 @@ const app = Express();
 
 // De front-end: gewone bestanden, zonder rate limiting
 app.use( Express.static( path.join( import.meta.dirname, "../public" ) ) );
+
+app.use( "/docs", docsRoutes );
 
 app.use( generalLimiter );
 
