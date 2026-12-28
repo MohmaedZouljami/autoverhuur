@@ -55,4 +55,21 @@ router.delete( "/:id", async (req, res) => {
 
 });
 
+router.post( "/:id/contract", async (req, res) => {
+
+    const reservation = await ReservationService.requestContract( req.user, req.params.id );
+
+    // 202: aanvaard, de PDF wordt nog gemaakt
+    res.status( 202 ).json( reservation );
+
+});
+
+router.get( "/:id/contract", async (req, res) => {
+
+    const pdf = await ReservationService.getContractPdf( req.user, req.params.id );
+
+    res.attachment( `huurcontract-${req.params.id}.pdf` ).send( pdf );
+
+});
+
 export default router;
