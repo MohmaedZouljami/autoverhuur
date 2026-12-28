@@ -1,10 +1,15 @@
 import Express from "express";
 import authRoutes from "./api/auth.routes.js";
+import carsProxy from "./api/cars.proxy.js";
 import { generalLimiter } from "./api/rate-limit.middleware.js";
 
 const app = Express();
 
 app.use( generalLimiter );
+
+// De proxy staat voor Express.json(), anders is de body al uitgelezen
+app.use( "/api/cars", carsProxy );
+
 app.use( Express.json() );
 
 app.get( "/api/health", (req, res) => {
