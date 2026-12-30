@@ -48,7 +48,7 @@ De poorten 3000, 3001, 3002, 3307 en 6379 moeten vrij zijn.
 | `npm run migrate` | Voert enkel de migrations uit |
 | `npm run seed` | Voegt enkel de testgegevens toe |
 | `npm run build` | Maakt een Docker image voor elk van de drie servers |
-| `npm run run:docker` | Start alles in Docker, na `npm run build` |
+| `npm run run:docker` | Start alles in Docker, na `npm run build`. Voer daarna één keer `npm run seed` uit voor de testaccounts |
 | `npm run stop:docker` | Stopt alle containers |
 
 ## Hoe het werkt
