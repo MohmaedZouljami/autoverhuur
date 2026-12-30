@@ -134,4 +134,13 @@ Alle routes van de drie servers staan op <http://localhost:3000/docs>. Kies rech
 
 ## Gebruikte technologie
 
-Node.js, Express, Sequelize, MySQL, Redis, JWT, Zod, PDFKit, Swagger UI, en HTML, CSS en JavaScript zonder framework.
+Node.js, Express, Sequelize, MySQL, Redis, JWT, PDFKit, Swagger UI, en HTML, CSS en JavaScript zonder framework.
+
+
+## Gebruik van AI
+
+Voor dit project heb ik Claude (Anthropic) gebruikt.
+
+- **Uitleg en problemen oplossen:** ik heb Claude gebruikt om onder meer Swagger UI, PDFKit en JWT te begrijpen, en om problemen met Docker, Git en VS Code op te lossen.
+
+Zelf heb ik het onderwerp en de technologie gekozen, het project opgezet en uitgevoerd, elke stap getest in de terminal en de browser, en fouten opgespoord.
