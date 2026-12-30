@@ -93,6 +93,7 @@ De autoservice stuurt de events `car.created`, `car.updated` en `car.deleted`. A
 - Na het inloggen krijgt de gebruiker een JWT dat 1 uur geldig is.
 - Er zijn twee rollen: `customer` en `admin`. Enkel een beheerder kan auto's wijzigen en statistieken bekijken.
 - Rate limiting: 100 aanvragen per minuut per IP-adres, en maximaal 5 mislukte logins per 15 minuten.
+- De contractservice aanvaardt de hoofdkey uit `.env` en alle keys die een beheerder aanmaakt. Die keys worden enkel als SHA-256-hash bewaard en kunnen ingetrokken worden.
 - De autoservice luistert enkel op `127.0.0.1`, zodat bezoekers altijd via de gateway gaan.
 
 ## Zelf testen
@@ -103,6 +104,7 @@ De autoservice stuurt de events `car.created`, `car.updated` en `car.deleted`. A
 2. Reserveer dezelfde auto opnieuw in dezelfde periode. Dat wordt geweigerd.
 3. Klik bij Reservaties op **Contract aanvragen**. De status verandert na enkele seconden vanzelf en je kunt de PDF downloaden.
 4. Log in als beheerder en open **Beheer**. Voeg een auto toe, pas hem aan of verwijder hem, en bekijk de tellers.
+5. Maak onderaan bij **Beheer** een API-key aan. Test hem op de documentatiepagina bij de contractservice, trek hem in en probeer opnieuw. Je krijgt dan `401`.
 
 ### Met de documentatie
 
@@ -113,7 +115,7 @@ Alle routes van de drie servers staan op <http://localhost:3000/docs>. Kies rech
 
 ### Automatische tests
 
-`npm test` voert 30 tests uit:
+`npm test` voert 34 tests uit:
 
 | Soort | Bestand | Wat |
 |---|---|---|
@@ -122,6 +124,7 @@ Alle routes van de drie servers staan op <http://localhost:3000/docs>. Kies rech
 | Integratie | `api-server/tests/api.integration.test.js` | Routes met een echte database |
 | Unit | `car-service/tests/car.unit.test.js` | CRUD van de auto's |
 | Contract | `contract-service/tests/contract.test.js` | Antwoorden, PDF en event van de contractservice |
+| Integratie | `contract-service/tests/api-key.test.js` | API-keys aanmaken, gebruiken en intrekken |
 
 ## Bekende beperkingen
 

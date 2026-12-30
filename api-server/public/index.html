@@ -73,6 +73,20 @@
                 </form>
                 <div id="admin-cars"></div>
             </div>
+
+            <h1 class="subtitle">API-keys voor de contractservice</h1>
+            <div class="columns">
+                <form id="key-form" class="panel">
+                    <h2>Nieuwe API-key</h2>
+                    <label>Naam <input name="name" maxlength="50" placeholder="Bijvoorbeeld: partnerbedrijf" required></label>
+                    <button class="primary">Key aanmaken</button>
+                    <div id="new-key" class="new-key" hidden>
+                        <p>Kopieer deze key nu. Je kunt hem later niet meer bekijken.</p>
+                        <code></code>
+                    </div>
+                </form>
+                <div id="key-list"></div>
+            </div>
         </section>
     </main>
 </body>

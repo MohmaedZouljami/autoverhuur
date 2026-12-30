@@ -30,6 +30,15 @@ components:
         endDate: { type: string, format: date, example: "2027-03-03" }
         totalPrice: { type: number, example: 149.97 }
         contractStatus: { type: string, enum: [none, pending, ready, failed] }
+    ApiKey:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: partnerbedrijf }
+        prefix: { type: string, example: ak_1a2b3c }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time, nullable: true }
+        revoked: { type: boolean }
   parameters:
     id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
   responses:
@@ -200,3 +209,59 @@ paths:
                   carsDeleted: { type: integer }
         "401": { description: Niet ingelogd }
         "403": { description: Geen beheerder }
+  /api-keys:
+    get:
+      tags: [Beheer]
+      summary: Alle API-keys opvragen (beheerder)
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Lijst met API-keys, zonder de key zelf
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ApiKey" } }
+        "401": { description: Niet ingelogd }
+        "403": { description: Geen beheerder }
+        "502": { description: Contractservice niet bereikbaar }
+    post:
+      tags: [Beheer]
+      summary: API-key aanmaken (beheerder)
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 50, example: partnerbedrijf }
+      responses:
+        "201":
+          description: De nieuwe key, die je enkel nu te zien krijgt
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiKey"
+                  - type: object
+                    properties:
+                      key: { type: string, example: ak_... }
+        "400": { description: Ongeldige naam }
+        "401": { description: Niet ingelogd }
+        "403": { description: Geen beheerder }
+        "502": { description: Contractservice niet bereikbaar }
+  /api-keys/{id}:
+    delete:
+      tags: [Beheer]
+      summary: API-key intrekken (beheerder)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "204": { description: Ingetrokken }
+        "400": { description: Ongeldig id }
+        "401": { description: Niet ingelogd }
+        "403": { description: Geen beheerder }
+        "502": { description: Contractservice niet bereikbaar }
+        "404": { description: API-key niet gevonden }

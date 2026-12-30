@@ -1,6 +1,7 @@
 import path from "node:path";
 import cors from "cors";
 import Express from "express";
+import apiKeyRoutes from "./api/api-key.routes.js";
 import contractRoutes from "./api/contract.routes.js";
 
 const app = Express();
@@ -16,6 +17,7 @@ app.get( "/openapi.yaml", (req, res) => {
 
 });
 
+app.use( "/api-keys", apiKeyRoutes );
 app.use( "/contracts", contractRoutes );
 
 app.use( (req, res) => {

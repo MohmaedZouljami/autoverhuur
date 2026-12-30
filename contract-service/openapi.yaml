@@ -30,6 +30,15 @@ components:
         id: { type: string, format: uuid }
         reference: { type: string, example: "1" }
         status: { type: string, enum: [pending, ready, failed] }
+    ApiKey:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: partnerbedrijf }
+        prefix: { type: string, example: ak_1a2b3c }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time, nullable: true }
+        revoked: { type: boolean }
   parameters:
     id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
   responses:
@@ -76,3 +85,50 @@ paths:
         "401": { description: Ongeldige of ontbrekende API-key }
         "404": { description: Contract niet gevonden }
         "409": { description: Het contract is nog niet klaar }
+  /api-keys:
+    get:
+      summary: Alle API-keys opvragen (hoofdkey)
+      responses:
+        "200":
+          description: Lijst met API-keys, zonder de key zelf
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ApiKey" } }
+        "401": { description: Ongeldige of ontbrekende API-key }
+        "403": { description: Enkel met de hoofdkey }
+    post:
+      summary: API-key aanmaken (hoofdkey)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 50, example: partnerbedrijf }
+      responses:
+        "201":
+          description: De nieuwe key, die je enkel nu te zien krijgt
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiKey"
+                  - type: object
+                    properties:
+                      key: { type: string, example: ak_... }
+        "400": { description: Ongeldige naam }
+        "401": { description: Ongeldige of ontbrekende API-key }
+        "403": { description: Enkel met de hoofdkey }
+  /api-keys/{id}:
+    delete:
+      summary: API-key intrekken (hoofdkey)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "204": { description: Ingetrokken }
+        "400": { description: Ongeldig id }
+        "401": { description: Ongeldige of ontbrekende API-key }
+        "403": { description: Enkel met de hoofdkey }
+        "404": { description: API-key niet gevonden }

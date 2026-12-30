@@ -1,5 +1,6 @@
 import path from "node:path";
 import Express from "express";
+import apiKeyRoutes from "./api/api-key.routes.js";
 import authRoutes from "./api/auth.routes.js";
 import carsProxy from "./api/cars.proxy.js";
 import docsRoutes from "./api/docs.routes.js";
@@ -30,6 +31,7 @@ app.get( "/api/health", (req, res) => {
 app.use( "/api/auth", authRoutes );
 app.use( "/api/reservations", reservationRoutes );
 app.use( "/api/stats", statsRoutes );
+app.use( "/api/api-keys", apiKeyRoutes );
 
 // Geen enkele route hierboven paste: 404
 app.use( (req, res) => {

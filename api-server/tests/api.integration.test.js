@@ -110,10 +110,11 @@ test( "GET /cars stuurt via de proxy door naar de autoservice", async () => {
 
 });
 
-test( "POST /cars en GET /stats zijn verboden voor een klant", async () => {
+test( "POST /cars, GET /stats en GET /api-keys zijn verboden voor een klant", async () => {
 
     assert.equal( ( await call( "POST", "/cars", CAR ) ).status, 403 );
     assert.equal( ( await call( "GET", "/stats" ) ).status, 403 );
+    assert.equal( ( await call( "GET", "/api-keys" ) ).status, 403 );
 
 });
 

@@ -18,7 +18,8 @@ async function callContractService( path, options = {} ){
 
     }
 
-    if( response.status === 409 ) throw new HttpError( 409, "Het contract is nog niet klaar" );
+    // Deze fouten zijn nuttig voor de gebruiker, dus die geven we door
+    if( [ 400, 404, 409 ].includes( response.status ) ) throw new HttpError( response.status, ( await response.json() ).error );
     if( !response.ok ) throw new HttpError( 502, "De contractservice gaf een fout" );
 
     return response;
@@ -38,5 +39,23 @@ export async function fetchContractPdf( id ){
     const response = await callContractService( `/contracts/${id}/pdf` );
 
     return Buffer.from( await response.arrayBuffer() );
+
+}
+
+export async function fetchApiKeys(){
+
+    return ( await callContractService( "/api-keys" ) ).json();
+
+}
+
+export async function createApiKey( data ){
+
+    return ( await callContractService( "/api-keys", { method: "POST", body: JSON.stringify( data ) }) ).json();
+
+}
+
+export async function revokeApiKey( id ){
+
+    await callContractService( `/api-keys/${encodeURIComponent( id )}`, { method: "DELETE" });
 
 }

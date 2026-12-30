@@ -219,6 +219,8 @@ const statLabels = {
 
 async function loadAdmin(){
 
+    $( "#new-key" ).hidden = true;
+
     const [ stats, cars ] = await Promise.all([ get( "/stats" ), get( "/cars" ) ]);
 
     $( "#stats" ).replaceChildren( ...Object.entries( statLabels ).map( ([ key, label ]) =>
@@ -238,6 +240,35 @@ async function loadAdmin(){
             })
         )
     ) ) );
+
+    await loadKeys();
+
+}
+
+async function loadKeys(){
+
+    const keys = await get( "/api-keys" );
+
+    $( "#key-list" ).replaceChildren( ...keys.map( key => {
+
+        const lastUsed = key.lastUsedAt ? `laatst gebruikt op ${new Date( key.lastUsedAt ).toLocaleString( "nl-BE" )}` : "nog niet gebruikt";
+        const item = create( "div", { className: "item" },
+            create( "div", {}, create( "h2", {}, key.name ), create( "p", {}, `${key.prefix}..., ${lastUsed}` ) )
+        );
+
+        item.append( key.revoked ? create( "span", { className: "status failed" }, "Ingetrokken" ) : actionButton( "Intrekken", async () => {
+
+            await send( "DELETE", `/api-keys/${key.id}` );
+            await loadKeys();
+            showMessage( `API-key "${key.name}" ingetrokken` );
+
+        }) );
+
+        return item;
+
+    }) );
+
+    if( !keys.length ) $( "#key-list" ).replaceChildren( "Er zijn nog geen API-keys." );
 
 }
 
@@ -301,6 +332,17 @@ onSubmit( "#car-form", async ({ id, pricePerDay, ...data }, form) => {
     form.reset();
     await loadAdmin();
     showMessage( "Auto opgeslagen" );
+
+});
+
+onSubmit( "#key-form", async (data, form) => {
+
+    const { key } = await send( "POST", "/api-keys", data );
+
+    form.reset();
+    await loadKeys();
+    $( "#new-key code" ).textContent = key;
+    $( "#new-key" ).hidden = false;
 
 });
 
