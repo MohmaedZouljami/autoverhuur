@@ -4,6 +4,8 @@ Een webapplicatie om auto's te huren. Klanten reserveren een auto en vragen een 
 
 Project voor Advanced Web Technologies, gemaakt door Mohamed Zouljami.
 
+GitHub: <https://github.com/MohmaedZouljami/autoverhuur> 
+
 ## Starten
 
 Nodig: [Node.js](https://nodejs.org) 22 of hoger en [Docker Desktop](https://www.docker.com/products/docker-desktop/), dat moet draaien.
